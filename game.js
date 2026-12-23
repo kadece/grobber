@@ -65,10 +65,10 @@ function dialog(title,graphic,explain,options,back){
   options.forEach(([label,action],i)=>{
     const b=document.createElement('button');b.textContent=label;
     b.className='pixel '+(i===0?'gold':'dark');
-    b.onclick=()=>{modal.close();action?.()};
+    b.onclick=()=>{modal.close();last=0;action?.()};
     $('decide').append(b);
   });
-  modal.oncancel=e=>{e.preventDefault();if(back){modal.close();back()}};
+  modal.oncancel=e=>{e.preventDefault();if(back){modal.close();last=0;back()}};
   if(!modal.open)modal.showModal();
   modal.scrollTop=0;last=0;
 }
@@ -107,7 +107,7 @@ function confirmLeave(action){
 }
 $('pause').onclick=pause;
 $('speed').onclick=()=>{speed=speed===1?2:1;$('speed').textContent=speed+'×'};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&game?.status==='active'&&!modal.open)pause()});
+document.addEventListener('visibilitychange',()=>{last=0;if(document.hidden&&game?.status==='active'&&!modal.open)pause()});
 function finish(win){
   const n=game.index+1,done=n===3;
   const result='<p>Powstrzymane babcie <b>'+game.kills+'</b> · Serca <b>'+game.life+'/5</b></p>';
@@ -277,7 +277,7 @@ $('action').onclick=()=>{
     if(!game.repel())notify('Poczekaj na pierwszą babcię!',1.3);
   }else if(!game.sites.some(t=>t.id!==null)){
     notify('Najpierw postaw znicz lub roślinkę!');
-  }else{selected=null;game.start()}
+  }else{selected=null;last=0;game.start()}
 };
 document.addEventListener('keydown',e=>{
   if(e.repeat||modal.open)return;
@@ -302,7 +302,8 @@ function animateHome(){
   embers.globalAlpha=1;
 }
 function frame(ms){
-  const dt=last?Math.min(.1,(ms-last)/1000):0;
+  // Zachowaj rytm fali przy wolniejszym odświeżaniu, bez nadrabiania pauzy.
+  const dt=last&&!document.hidden?Math.min(1,(ms-last)/1000):0;
   last=ms;soundtrack();
   if(!modal.open){
     clock+=dt;

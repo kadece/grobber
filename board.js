@@ -3,13 +3,20 @@ const scenery=new Image(), atlas=new Image();
 scenery.src='art/cmentarz.webp';
 atlas.src='art/postacie.webp';
 
-function paintSprite(ctx,id,x,y,size,mirror=false){
+// Grywalna plansza ma 1,5 piksela na jednostkę. Skaluj ikonę tylko raz na wariant.
+const sprites=new Map();
+function paintSprite(ctx,id,x,y,size,flash=false){
   if(!atlas.naturalWidth)return;
-  ctx.save();
-  ctx.translate(Math.round(x),Math.round(y));
-  if(mirror)ctx.scale(-1,1);
-  ctx.drawImage(atlas,(id%4)*192,Math.floor(id/4)*192,192,192,-size/2,-size/2,size,size);
-  ctx.restore();
+  const key=id*1000+size*2+Number(flash);
+  if(!sprites.has(key)){
+    const c=document.createElement('canvas');
+    c.width=c.height=Math.round(size*1.5);
+    const g=c.getContext('2d');
+    if(flash)g.filter='brightness(1.7)';
+    g.drawImage(atlas,(id%4)*192,Math.floor(id/4)*192,192,192,0,0,c.width,c.height);
+    sprites.set(key,c);
+  }
+  ctx.drawImage(sprites.get(key),Math.round(x-size/2),Math.round(y-size/2),size,size);
 }
 
 function terrain(level){
@@ -142,9 +149,7 @@ function renderBoard(g,level,fx,focus,selection,chosen,t,anita,shake){
     const px=e.x,py=e.y-8-bob;
     shadow(px,e.y+15,size*.36);
     if(e.slow>0)circle(px,e.y+8,18,'#ffd95745','#ffce46aa');
-    if(e.flash>0)g.filter='brightness(1.7)';
-    sprite(e.id,px,py,size);
-    g.filter='none';
+    sprite(e.id,px,py,size,e.flash>0);
     const bar=py-size*.54;
     box(px-size*.37,bar,size*.74,7,'#1f1426');
     box(px-size*.37+1.5,bar+1.5,(size*.74-3)*e.hp/e.max,4,e.stop>0?'#99e4ff':e.hp>e.max*.33?'#92df67':'#ff6549');

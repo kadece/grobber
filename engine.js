@@ -7,7 +7,7 @@ const Grobber = (() => {
     {name:'Znicz XXL', cost:100, range:163, power:36, delay:1.55, color:'#ff6343', text:'Wybuch razi całą grupę w pobliżu celu.'},
     {name:'Kaktus', cost:75, range:122, power:10, delay:.64, color:'#72ffce', text:'Wypuszcza kolce we wszystkie babcie w zasięgu.'},
     {name:'Tuja bojowa', cost:95, range:188, power:10, delay:.21, color:'#98ff8f', text:'Błyskawicznie strzela igłami na duży dystans.'},
-    {name:'Wieniec zagłady', cost:125, range:160, power:29, delay:1.65, color:'#ff98df', text:'Razem zadaje obrażenia i zatrzymuje grupę na pół sekundy.'}
+    {name:'Wieniec zagłady', cost:125, range:160, power:29, delay:1.65, color:'#ff98df', text:'Rani i na krótko zatrzymuje grupę babć.'}
   ];
   const foes = [
     {name:'Babcia z torebką',speed:52,hp:1,reward:6,loss:1},
